@@ -12,8 +12,8 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 ## 1. Third-party providers and external accounts
 
 **1.1 The sandbox did not behave like the documentation.**
-- *Surfaced late:* test payments in a payment provider's sandbox stayed "in review" forever, no webhook arrived, and the test credentials of two separate apps belonged to the same auto-generated test seller. The integration had been declared done from the documentation.
-- *Found by:* the owner, after several "it should work now" rounds.
+- *Surfaced late:* test payments in a payment provider's sandbox were still in manual review when checked hours later, no webhook arrived, and the test credentials of two separate apps belonged to the same auto-generated test seller. The integration had been reported as working before any transaction completed.
+- *Found by:* the owner, after several rounds of reported fixes.
 - *Ask early:* what is the sandbox's account model (test buyers, test sellers, which keys belong to which, what needs a human in the provider's dashboard)? Which statuses can stall? (Technique O.)
 - *Check:* one transaction driven to its final approved state, with the record seen on both sides and the signed webhook received. Until then the status is "built, not verified". A path not attempted (for example, a separately created test account) is reported as *not tried*.
 
@@ -30,7 +30,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Check:* a contract test, or one recorded run, of the read-then-act sequence against the sandbox.
 
 **1.4 The API version chosen was already being retired.**
-- *Surfaced late:* the payment API the code used carried a notice that it "will be discontinued soon"; the replacement needed a different signature manifest (an identifier lower-cased before signing).
+- *Surfaced late:* the payment provider's documentation marked the API the code used as deprecated. The replacement API signs its webhooks differently, and one detail of that signature was not stated in its docs and still had to be confirmed with a real notification.
 - *Found by:* a deeper reading of the provider's docs after the sandbox failed.
 - *Ask early:* does the provider mark the chosen API or SDK as deprecated or legacy?
 - *Check:* the deprecation status recorded in the integration notes, with the date read.
@@ -43,7 +43,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 
 **1.6 Secrets had no safe way in.**
 - *Surfaced late:* tokens were pasted into chat or copied between machines by hand; the agent lost track of which credentials existed.
-- *Found by:* recurring friction, then a standing rule ("secrets only through the panel, never in chat").
+- *Found by:* recurring friction, then a standing rule that secrets enter only through the product's settings panel, never through chat.
 - *Ask early:* how does each secret reach the system without passing through chat, e-mail, tickets, or the agent's context? (Technique N.)
 - *Check:* a credentials register (names and locations only, never values) and an entry path for each: a settings panel, a secret store, or an OS keychain.
 
@@ -76,7 +76,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Check:* the export downloaded through the public route after a run on separate processes.
 
 **3.3 Cached pages pointed at deleted build assets.**
-- *Surfaced late:* after a deploy the dashboard looked "down, no design, no data": a CDN had cached HTML that referenced hashed assets the new build had removed. The API was healthy.
+- *Surfaced late:* after a deploy the dashboard looked down, unstyled and empty: a CDN had cached HTML that referenced hashed assets the new build had removed. The API was healthy.
 - *Found by:* the owner, minutes after a deploy.
 - *Ask early:* after a deploy, can any layer (CDN, edge worker, browser) still serve HTML that references files that no longer exist? (Technique Q.)
 - *Check:* deploy twice with a warm cache and load the page.
@@ -102,7 +102,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 ## 4. Invariants and sources of truth
 
 **4.1 A sibling function forgot the tenant filter.**
-- *Surfaced late:* one create function checked that a referenced record belonged to the tenant and its sibling did not; another function received the tenant id and ignored it. Three of four critical findings in one audit were "the same mistake repeated; the correct code already existed a few lines away".
+- *Surfaced late:* one create function checked that a referenced record belonged to the tenant and its sibling did not; another function received the tenant id and ignored it. Three of four critical findings in one audit were the same mistake repeated, with the correct code already a few lines away.
 - *Found by:* a security audit, about six months in.
 - *Ask early:* where is each security invariant enforced: once, or at every call site? (Technique L.)
 - *Check:* remove the filter on purpose and confirm a test goes red; a registry-wide test is better than one test per function.
@@ -146,7 +146,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Check:* a search for refresh or mutating calls inside guards and loaders.
 
 **5.3 Side effects failed silently.**
-- *Surfaced late:* "a mail that should have reached me never arrived": outbound e-mails, webhooks, and syncs had no recorded outcome, so nobody knew which ones failed.
+- *Surfaced late:* an expected e-mail never arrived, and nobody could tell why: outbound e-mails, webhooks, and syncs had no recorded outcome, so nobody knew which ones failed.
 - *Found by:* the owner waiting for a message.
 - *Ask early:* for each outbound side effect, what is recorded when it fails, who finds out, and can it be resent? (Technique E: send without a record of the outcome.)
 - *Check:* a failed send appears in an operator view with a retry.
@@ -252,7 +252,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Check:* every report ends with the numbered open list; nothing leaves the list without evidence that it was done or an explicit drop.
 
 **7.8 The owner's constraints arrived as corrections after code existed.**
-- *Surfaced late:* "no legacy code to support", "one machine only", "the database must sleep when nobody uses it", "mail comes from the customer's domain", "use this other site's design system": each reached the code as a correction.
+- *Surfaced late:* no legacy code to support; one machine only; the database must sleep when nobody uses it; mail comes from the customer's domain; reuse a named design system. Each reached the code as a correction.
 - *Found by:* rework.
 - *Ask early:* the owner intake in `SKILL.md` step 2. These cost one question each.
 - *Check:* the answers written where every later session reads them.

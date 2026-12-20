@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-12-20)
+
+### Changed
+
+- `field-lessons.md`: quotes from the source project's conversations, commits and provider docs replaced by plain descriptions; two cases worded to match their evidence (a sandbox payment "still in review when checked", not "forever"; a webhook-signature detail "still to be confirmed", not stated as fact).
+
 ## 1.2.0 (2026-12-20)
 
 First release as a Claude Code plugin. The additions come from needs that surfaced late while building a multi-tenant SaaS and its client sites with an AI coding agent for about a year.

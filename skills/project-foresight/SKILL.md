@@ -3,7 +3,7 @@ name: project-foresight
 description: Analyze software projects and products to uncover latent needs, missing capabilities, non-obvious risks, and opportunities that tend to surface only after users or developers run into them. Use when reviewing a repository, architecture, product, roadmap, release, technical decision, integration, migration, or long-running project; before onboarding the next customer, launching, or wiring a third-party provider (payments, e-mail, auth, storage); when the same correction or incident keeps coming back; and when mining a project's own history (commits, reverts, incidents, agent transcripts) for what it learned late. Covers customer features, the customer's customer, developer experience, testing, UI/UX, operations, cost and quotas, credentials and external accounts, security, scalability, and maintenance.
 compatibility: Portable skill for agents with read access to repositories, documentation, and development tools. No external dependencies required.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   language: "en"
   category: "software-project-analysis"
 ---
