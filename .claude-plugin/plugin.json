@@ -1,0 +1,21 @@
+{
+  "name": "project-foresight",
+  "version": "1.2.0",
+  "description": "Finds the needs, risks and missing capabilities a software project will otherwise discover only when someone runs into them, with techniques drawn from needs that surfaced late in real long-running projects.",
+  "license": "MIT",
+  "keywords": [
+    "project-analysis",
+    "risk",
+    "latent-needs",
+    "architecture-review",
+    "product",
+    "developer-experience",
+    "foresight"
+  ],
+  "author": {
+    "name": "Rixmerz",
+    "url": "https://github.com/Rixmerz"
+  },
+  "homepage": "https://github.com/Rixmerz/project-foresight",
+  "repository": "https://github.com/Rixmerz/project-foresight"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "project-foresight",
+  "owner": {
+    "name": "Rixmerz",
+    "url": "https://github.com/Rixmerz"
+  },
+  "plugins": [
+    {
+      "name": "project-foresight",
+      "source": "./",
+      "description": "Skill that finds the needs, risks and missing capabilities a project will otherwise discover late."
+    }
+  ],
+  "description": "Standalone marketplace for the project-foresight skill. It is also listed in the Rixmerz marketplace (Rixmerz/claude-plugins)."
+}

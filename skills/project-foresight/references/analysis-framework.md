@@ -1,4 +1,4 @@
-# Extended Analysis Framework — Project Foresight
+# Extended analysis framework: Project Foresight
 
 This document expands the questions that help uncover needs not represented in current tickets. Treat it as a library of heuristics: select what is relevant rather than executing every item mechanically.
 
@@ -15,6 +15,8 @@ For each stakeholder, capture goals, recurring tasks, permissions, frustrations,
 - **Operations / SRE:** detect, diagnose, mitigate, and recover from failures.
 - **Integrator / partner:** connect systems through stable contracts, a sandbox, examples, and understandable errors.
 - **Product / business owner:** measure adoption, value, cost, retention, and progress toward goals.
+- **The customer's customer:** in B2B2C or white-label products, the person who receives the customer's e-mails, receipts, documents, and pages. They see the customer's brand, not yours, and the customer must be able to change what they receive.
+- **The AI agent that builds or operates the system:** starts every session without memory; it needs the project's rules, traps, and open requests written where it reads them, and safe seams to test with.
 
 Ask which stakeholder is invisible in the current design. Systems often serve the primary user well but neglect the people who administer, support, integrate, audit, or recover the system.
 
@@ -108,6 +110,9 @@ Questions to uncover gaps:
 - Are unautomatable scenarios documented with a reliable manual test procedure?
 - Can a failing test be run in isolation and produce a useful diagnostic?
 - Is test execution sufficiently fast for developers to run it frequently?
+- If the guarded code is removed on purpose, does a test go red? Is a skipped test reported as a failure rather than as a pass?
+- Do tests that touch process-global state (environment, singletons, clocks, timers) use injectable seams, so parallel runs in one process do not interfere?
+- Is there an end-to-end run through the real proxy and the deployed route for each flow that crosses systems, ending with the record seen at the destination?
 
 ### Architecture and evolution
 
@@ -176,6 +181,11 @@ For each important workflow, consider the dimensions below and select the combin
 | Operations | Deployment during activity, restart, rollback, restore, incident |
 | Interface | Mobile, keyboard, screen reader, zoom, language, extreme content |
 | Ownership | Team change, absent maintainer, unclear escalation, handoff |
+| Accounts and credentials | Key owned by the customer, key rotated, key with missing scopes, test set absent, secret only one person holds |
+| Billing and quotas | Free tier exhausted, idle traffic keeps a scale-to-zero service awake, plan cap reached, provider price change |
+| Network path | Real browser headers (null origin, no referrer), reverse proxy rewriting scheme or host, CDN serving stale HTML after a deploy |
+| Client environment | GPU acceleration disabled, reduced motion, JavaScript off, old or slow device, corporate filtering |
+| Third-party sandbox | Shared test account, payment stuck in review, webhook never delivered, API version deprecated |
 
 You do not need to test every combination. Choose the most informative scenarios based on criticality, likelihood, and the number of components involved.
 
@@ -207,5 +217,40 @@ Before proposing a large feature, recommend the cheapest way to validate the nee
 - Run a bounded technical spike to measure a constraint.
 - Create a test that reproduces the suspected failure.
 - Compare the proposed capability with an existing workflow or workaround.
+- Sabotage a guard (remove the filter, the check, the escape) and see whether any test notices.
+- Replay one real entry through the deployed path and look for the record at the destination.
+- Read the provider's state before and after one call, in its sandbox.
+- Compute a periodic job's monthly cost from its interval and the provider's billing unit.
+- Count how often a process tool's output is actually used, from logs, before keeping or recommending it.
 
 Validation must answer a specific question and define a decision condition: build, defer, or discard.
+
+## 6. History mining recipe
+
+For `history` mode and technique K. Read with commands; never open large logs or transcripts whole.
+
+**Commits.**
+
+```bash
+# fix, revert and regret commits, newest first
+git log --date=short --format='%h %ad %s' | grep -iE 'fix|revert|hotfix|rollback|again|actually|forgot|missing|broke'
+
+# files that keep getting fixed: the top of this list is where needs surface late
+git log --format= --name-only -i --grep='fix' | sort | uniq -c | sort -rn | head -20
+
+# why a change was made, when the team writes it in the body
+git log --format='%h %s%n%b' -i --grep='why'
+```
+
+**Agent transcripts and support threads.** Extract only the human's own messages, then look for corrections ("I told you", "again", "still not working", "check again"), late requests that reveal a missing capability, and rules stated more than once. For Claude Code JSONL transcripts:
+
+```bash
+# one line per typed message; skips tool results and <wrapper> messages
+jq -r 'select(.type=="user" and (.message.content|type)=="string")
+       | select(.message.content|startswith("<")|not)
+       | .timestamp + " " + (.message.content|gsub("\n";" ")|.[0:300])' session.jsonl
+```
+
+**Instruction files and decision records.** Lines added after an incident ("a change must ...", "never ...") are past late discoveries; check that sibling code honours them.
+
+For each late discovery, record it in the format of `field-lessons.md` (what surfaced, how it was found, the question that would have caught it, the check), then ask that question of the code that has not been fixed yet. Never copy secrets, personal data, or customer names from transcripts into a report.
