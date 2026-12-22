@@ -282,7 +282,7 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Check:* the test creates in the hidden or inactive state, asserts the stored state after every UI action, watches the public surface during the run, and removes what it created.
 
 **7.10 The open-request list grew until it stopped helping.**
-- *Surfaced late:* a tool kept every owner message as an open request, as 7.7 asks. After a few weeks it held about 80 items, including status questions answered in the same turn and several copies of the same goal, so the real open work was hard to see.
+- *Surfaced late:* a tool recorded every message in the session as an open request, as 7.7 asks. Within about a week it held about 80 items, including status questions answered in the same turn, answers to the agent's own questions, and reports handed back by sub-agents, so the real open work was hard to see.
 - *Found by:* the agent reading the list at the start of a session.
 - *Ask early:* does a question answered in its own turn leave the list at once? Are duplicates merged? Is the list's size, and whether it grows or shrinks, part of each report?
 - *Check:* every item on the list is open work with a next step or is blocked on a named person; items answered, duplicated, or dropped are closed with a reason.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 (2026-12-22)
+
+### Fixed
+
+- `SKILL.md` frontmatter `metadata.version` still said 1.2.1; it now matches the plugin version.
+- Lesson 7.10 and the README worded to match their evidence: the request list grew within about a week, not "a few weeks", and what filled it was answered status questions, answers to the agent's own questions and sub-agent reports; the 1.3.0 cases were found in the days after 1.2.1.
+
 ## 1.3.0 (2026-12-22)
 
 Five needs that surfaced late in the same project after 1.2.1, each the kind of case the skill should have asked about.
