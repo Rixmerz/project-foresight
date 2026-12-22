@@ -99,6 +99,12 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Ask early:* which platform-specific primitives does the project use, and what is the exit path for each? Which public pages name vendors? (Technique F.)
 - *Check:* a search for the old platform's name across docs, legal pages, and code returns zero hits after the move.
 
+**3.7 A host move left registrations outside the repository at the old address, and nobody noticed the silence.**
+- *Surfaced late:* after the API moved to a new host, the e-mail provider's delivery webhooks still pointed at the old one. The provider disabled them after repeated failures, and for 25 days the system received no delivery, bounce, or complaint events. Nothing failed loudly: the inbound stream simply stopped. The search from 3.6 could not catch it, because the stale address lived in the provider's dashboard, not in the repository.
+- *Found by:* an unrelated sweep of stored credentials, not by any alert.
+- *Ask early:* before a move, which URLs are registered outside the repository (webhooks, OAuth redirect URIs, provider callbacks, DNS records, allow-lists), and who re-points each? For every inbound stream, what is its normal rate, and who is told when it drops to zero? (Techniques F and D.)
+- *Check:* an inventory of off-repository registrations, each re-pointed, with one real event received at the new host; a recurring check or alert on each inbound stream's last-received time.
+
 ## 4. Invariants and sources of truth
 
 **4.1 A sibling function forgot the tenant filter.**
@@ -207,6 +213,18 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Ask early:* does the UI read the entitlement before calling an endpoint? (Technique R: run as each plan and role.)
 - *Check:* the browser's network panel shows no 4xx responses on each plan's main screens.
 
+**6.9 Test mode was visible to real visitors.**
+- *Surfaced late:* a customer's account was in test mode with only test payment keys, yet the customer's public site kept showing a buy button, and a real visitor's click opened the provider's test checkout. The check from 6.4 (no trace in real data) passed; nobody had asked what an outsider sees meanwhile.
+- *Found by:* the owner asking to hide the products until live keys existed.
+- *Ask early:* while a customer is in test mode, what can a real visitor see and do? Can they start a purchase that will never be honoured? (The customer's customer perspective.)
+- *Check:* with test mode on, load the public site as an anonymous visitor: no step leads to a test checkout, or the page says plainly that buying is not open yet.
+
+**6.10 A fallback state contradicted the rest of the page.**
+- *Surfaced late:* with the products hidden, the site fell back to "order by message" buttons, while its FAQ still promised that access arrives by e-mail automatically. Each part was correct on its own; together they told the visitor two different stories.
+- *Found by:* a review of the hidden state, after the change.
+- *Ask early:* when a feature degrades or is switched off (empty catalog, provider down, test mode), does every other text on the page still tell the truth?
+- *Check:* view each degraded state and read the whole page, FAQ and footer included, not only the section that changed.
+
 ## 7. Process in agent-assisted projects
 
 **7.1 Green tests proved nothing.**
@@ -257,6 +275,18 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 - *Ask early:* the owner intake in `SKILL.md` step 2. These cost one question each.
 - *Check:* the answers written where every later session reads them.
 
+**7.9 A production test made something public, and the script reported success.**
+- *Surfaced late:* an automated end-to-end test in production created a temporary product to exercise the owner's panel. A scripted click on a framework-controlled checkbox did not register, so the product was saved active and could be bought for about a minute. The script finished as if every step had worked.
+- *Found by:* reading the stored record back after the run.
+- *Ask early:* when a real-path test runs in production, what is its least exposed starting state, and does each automated step read the stored state back before the next step can expose anything? (Technique R.)
+- *Check:* the test creates in the hidden or inactive state, asserts the stored state after every UI action, watches the public surface during the run, and removes what it created.
+
+**7.10 The open-request list grew until it stopped helping.**
+- *Surfaced late:* a tool kept every owner message as an open request, as 7.7 asks. After a few weeks it held about 80 items, including status questions answered in the same turn and several copies of the same goal, so the real open work was hard to see.
+- *Found by:* the agent reading the list at the start of a session.
+- *Ask early:* does a question answered in its own turn leave the list at once? Are duplicates merged? Is the list's size, and whether it grows or shrinks, part of each report?
+- *Check:* every item on the list is open work with a next step or is blocked on a named person; items answered, duplicated, or dropped are closed with a reason.
+
 ## Recurring root causes
 
 1. **Duplicated enforcement drifts.** Tenant filters, entitlements, and plan flags decided in more than one place.
@@ -268,3 +298,4 @@ Each entry has four parts: what surfaced late, how it was found, the question th
 7. **The second actor was never asked.** Who owns the credential, whose brand the end recipient sees, who can test.
 8. **Promises ran ahead of the platform.** Sales copy said "you can edit it yourself" before the edit path existed.
 9. **Rules lived in conversation, not in the repository.** Until written as a requirement or a test, they were repeated.
+10. **Nobody looked from outside, or at what stopped.** Test mode and fallbacks were judged by internal state, not by what a visitor sees; an inbound stream that stopped sent no error; a scripted step that did nothing reported success.

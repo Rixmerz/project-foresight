@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 (2026-12-22)
+
+Five needs that surfaced late in the same project after 1.2.1, each the kind of case the skill should have asked about.
+
+### Added
+
+- `field-lessons.md`, now 44 lessons and 10 recurring root causes:
+  - 3.7: a host move left webhooks and callbacks registered at the old address, and an inbound stream stopped for weeks with no alert.
+  - 6.9: test mode was visible to real visitors, who could start a test checkout.
+  - 6.10: a fallback state contradicted the rest of the page.
+  - 7.9: a production test made something public for a minute while the script reported success.
+  - 7.10: the open-request list grew until it stopped helping.
+  - Root cause 10: nobody looked from outside, or at what stopped.
+- Technique R: a safety clause for authorized real-path runs in production (least exposed state first, read the stored state back after every automated step, watch the public surface, remove what was created).
+- Perspectives: the customer's customer asks what a real visitor sees in test mode or a degraded state; support and observability asks each inbound stream's normal rate and who is told at zero; evolution asks which off-repository registrations a host move must re-point.
+- Signal: an inbound stream with no recent event, and nobody told.
+- Register: an **Outcome** field per finding (happened, prevented, never mattered) and an **Outcomes** table per review, with incidents no finding predicted, so the review can measure its own value. Step 11 says how to use them.
+
+### Changed
+
+- Step 2 checks the repository, its instruction files and the agent's memory notes before asking the owner.
+- Step 11: the open-request list is kept short enough to read (answered questions closed at once, duplicates merged, its size and trend in each report).
+
 ## 1.2.1 (2026-12-20)
 
 ### Changed

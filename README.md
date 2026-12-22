@@ -53,6 +53,8 @@ Version 1.2.0 adds what a year of building a multi-tenant SaaS and its client si
 - The e-mail a buyer receives, hard-coded, after the customer had been told they could edit their texts themselves.
 - Rules the owner repeated in chat until they were written into the repository.
 
+Version 1.3.0 adds five more from the weeks that followed: webhooks left at the old host after a move, so an inbound stream went silent for weeks; a test mode that real visitors could see and buy through; a fallback that contradicted the rest of the page; a production test that made something public while its script reported success; and an open-request list that grew until nobody could read it.
+
 Names and vendors are left out; the lessons are about the shape of the problem.
 
 ## Layout

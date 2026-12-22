@@ -101,7 +101,7 @@ Do not assume every source exists. Record what you reviewed and what was unavail
 
 ### 2. Ask the owner the cheap questions first
 
-Some constraints cost one question to learn and weeks of rework to discover. Before deep analysis, check whether the repository already answers these; ask the owner only the ones it does not, in one short round, and continue with provisional findings while you wait:
+Some constraints cost one question to learn and weeks of rework to discover. Before deep analysis, check whether the repository, its instruction files, or the agent's memory notes already answer these; ask the owner only the ones it does not, in one short round, and continue with provisional findings while you wait:
 
 1. **Budget and hosting ceiling.** Which free tiers, quotas, or plan limits does the project rely on, and what must stay at zero cost when idle?
 2. **Topology.** How many instances may run? Is horizontal scaling expected, or is one instance a deliberate choice?
@@ -136,7 +136,7 @@ Use all relevant lenses in the matrix below. Do not mark a category as reviewed 
 | Perspective | Questions to investigate |
 |---|---|
 | Customer and product | What task is each user type trying to complete? What do they currently do outside the system? What might they need to configure, export, compare, recover, automate, or delegate? Which feature would unlock a real use case? Which promise made in sales copy has no built capability behind it? |
-| The customer's customer | In B2B2C or white-label products: what does the end recipient receive (e-mails, receipts, documents, pages)? Whose brand, sender, and signature do they see? Can the customer edit every text the end recipient gets without a developer? |
+| The customer's customer | In B2B2C or white-label products: what does the end recipient receive (e-mails, receipts, documents, pages)? Whose brand, sender, and signature do they see? Can the customer edit every text the end recipient gets without a developer? While the customer is in test mode, or a feature is degraded or switched off, what does a real visitor see, and does the rest of the page still tell the truth? |
 | Roles and administration | Are roles, granular permissions, team management, audit trails, approvals, configuration, back-office tools, or support capabilities missing? Can the team onboard the next customer without manual steps only the maintainer knows? |
 | UX/UI | Are states understandable? Is there loading, empty, error, success, confirmation, and recovery feedback? Can users undo actions? Do forms prevent mistakes? Are accessibility, responsive behavior, and consistency addressed? Does content stay visible with animation, GPU acceleration, or JavaScript unavailable? Does the UI hide what the user's plan or role cannot use, instead of calling it and failing? |
 | Developer experience | Can a new developer run the project? Can they trace a workflow, reproduce a bug, inspect data, and understand errors without relying on the original author? Are useful commands, scripts, environments, and documentation available? |
@@ -147,9 +147,9 @@ Use all relevant lenses in the matrix below. Do not mark a category as reviewed 
 | Security and privacy | Are authorization, tenant isolation, secrets, auditability, rate limits, data lifecycle, and recovery controls appropriate to the actual threat model? Is there detection (alerts, audit review) as well as prevention? |
 | Operations and reliability | Can the system be deployed, observed, diagnosed, rolled back, restored, and supported without fragile manual knowledge? Is any state held in one process's memory, one machine's disk, or a cache layer that a deploy invalidates? |
 | Performance and cost | Where are likely bottlenecks? Are limits measured? What does each periodic job, poll, or health check cost per month in the provider's billing unit, and does idle cost zero? Which hard caps (plan quotas, rate limits, tool or slot limits) are close? |
-| Evolution and compatibility | What breaks when a provider, schema, API consumer, runtime, or team changes? Is there a safe migration or compatibility path? Has a provider announced the deprecation of an API the project uses? |
+| Evolution and compatibility | What breaks when a provider, schema, API consumer, runtime, or team changes? Is there a safe migration or compatibility path? Has a provider announced the deprecation of an API the project uses? Which URLs registered outside the repository (webhooks, OAuth redirects, provider callbacks, DNS records) must be re-pointed when the host moves, and who does it? |
 | Documentation and onboarding | Can users and developers discover how to use, extend, troubleshoot, and operate the project? Which knowledge exists only in people's heads? Does every number the docs cite name the command that re-measures it? |
-| Support and observability | Can support identify affected accounts and explain what happened without unsafe database access or engineering intervention? Is the outcome of every outbound side effect (e-mail, webhook, sync) recorded and visible? |
+| Support and observability | Can support identify affected accounts and explain what happened without unsafe database access or engineering intervention? Is the outcome of every outbound side effect (e-mail, webhook, sync) recorded and visible? For each inbound stream (webhooks, callbacks, form posts), what is its normal rate, and who is told when it drops to zero? |
 | Agent-assisted development and process | When an AI agent builds or operates the system: are traps and conventions written as requirements or tests where the next session will read them? Which rules has the owner repeated more than once? Is there a durable list of open requests that survives context loss? Is the autonomy boundary written down? |
 | Business and adoption | Can the product support onboarding, retention, pricing, reporting, customer segmentation, and measurable outcomes where relevant? Does the plan or catalog that is sold match what is provisioned and enforced? |
 
@@ -193,7 +193,7 @@ Use these techniques to uncover needs that ordinary ticket review may miss. Tech
 
 **Q. Where state lives.** List state held outside the shared store: module-level maps and sets, in-process locks and rate limits, files written to one machine's temporary disk, caches holding pages that reference build assets a deploy deletes, preview environments holding production credentials. Each is a hidden "one instance only", "same process only", or "until the next deploy" constraint. Record it as a constraint or move it.
 
-**R. Real-path proof.** A handler test does not prove the flow. Exercise the path users take: the real browser (origin and referrer headers), the reverse proxy (scheme and host rewriting), the deployed route, and the destination system (the record created, the e-mail received). A feature that crosses systems is done when one real entry crosses it and the destination record is seen. Also run the UI as each plan and role, and with animation, GPU acceleration, and JavaScript unavailable.
+**R. Real-path proof.** A handler test does not prove the flow. Exercise the path users take: the real browser (origin and referrer headers), the reverse proxy (scheme and host rewriting), the deployed route, and the destination system (the record created, the e-mail received). A feature that crosses systems is done when one real entry crosses it and the destination record is seen. Also run the UI as each plan and role, and with animation, GPU acceleration, and JavaScript unavailable. When a real-path run in production is authorized, start from the least exposed state (hidden, inactive, test mode), read the stored state back after every automated step before taking one that can expose anything, watch the public surface while it runs, and remove what it created: a script that finished is not a step that worked.
 
 ### 6. Identify and classify findings
 
@@ -273,8 +273,9 @@ The analysis should accumulate knowledge rather than start from scratch every ti
 - Check whether previous findings remain open, were resolved, became irrelevant, or changed priority.
 - Link new findings to earlier ones and look for recurring root causes.
 - For each resolved finding, record how it was discovered (incident, customer, review) and which technique would have caught it earlier. Recurring ones are the project's own checklist.
+- Record each closed finding's outcome: it happened, it was prevented, or it never mattered; and count the incidents no finding predicted. Findings that never mattered show which questions to ask less; those incidents show which to add. This is how the review measures its own value.
 - Promote a lesson that keeps recurring into the project itself: a test that fails when the rule breaks, or a requirement in the instruction files the team or its agent reads. A rule that lives only in a register or a conversation gets repeated.
-- Check that the project keeps one durable list of open requests and decisions that survives context loss and handovers. Requests that stack up in conversation get lost.
+- Check that the project keeps one durable list of open requests and decisions that survives context loss and handovers. Requests that stack up in conversation get lost. Keep it short enough to read: a question answered in its own turn is closed at once, duplicates are merged, and each report says whether the list grew or shrank.
 - Record "do not do" decisions and reactivation conditions so closed discussions are not rediscovered without reason.
 - When the user authorizes persistence, update `PROJECT_FORESIGHT.md` or the equivalent register using `references/register-template.md`. Do not create files in the repository or change its structure without explicit authorization or an established project convention that justifies it.
 - In `delta` mode, focus mainly on changes since the previous review. Do not repeat the full baseline unless new evidence warrants it.
@@ -318,6 +319,7 @@ Pay special attention when you find:
 - Features that work only for one user, volume, provider, or happy path.
 - Sales copy or pricing that promises something the system does not provide yet.
 - Secrets handed over through chat, e-mail, or tickets; credentials only one person can produce.
+- An inbound stream that should arrive regularly (webhooks, callbacks, form posts) with no recent event, and nobody told.
 - Technical decisions that make future migrations or integrations expensive.
 - Repeated support questions that indicate confusing workflows or missing self-service.
 - The same rule stated to the team or to an agent more than once.

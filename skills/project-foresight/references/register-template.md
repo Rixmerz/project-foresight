@@ -74,7 +74,18 @@ Names and owners only. Never values.
 - **How it was discovered:** [review before impact / incident / customer request / failed deploy / quota / owner correction]
 - **Would have been caught earlier by:** [the question or technique, e.g. "N. Ownership map"]
 - **Promoted to the project as:** [test name, instruction-file requirement, or "not yet"]
+- **Outcome:** [happened / prevented / never mattered / still open, with the date and evidence]
 - **References:** [PR, commit, issue, ADR, documentation]
+
+## Outcomes
+
+How the reviews themselves performed. Fill one row per review once its findings have had time to play out.
+
+| Review | Happened | Prevented | Never mattered | Incidents no finding predicted |
+|---|---:|---:|---:|---|
+| | | | | |
+
+Each incident no finding predicted becomes a field lesson or a question in the project's own checklist. A question whose findings keep ending as "never mattered" is asked less.
 
 ## Lessons promoted to the project
 
